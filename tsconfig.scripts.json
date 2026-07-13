@@ -1,0 +1,41 @@
+{
+  // Covers scripts/*.ts (make-fixtures.ts, make-library.ts, check-manifest.ts) - Node CLI
+  // scripts run via `tsx`, never bundled by Vite, but sharing enough of `src/`'s shape (imports
+  // from `../src/core/types`, `../src/parametric/geo`, bare `three`/`three-stdlib` specifiers)
+  // that they need the SAME "bundler" module resolution as tsconfig.app.json, not
+  // tsconfig.node.json's strict `nodenext` resolution (which demands explicit `.js` extensions
+  // on relative imports and trips on `three-stdlib`'s package "exports" map for named exports
+  // like `GLTFLoader`/`GLTFExporter` - confirmed by hand; `tsx`'s actual runtime resolution
+  // already behaves like "bundler", so `nodenext` was catching nothing real, only mismatching the
+  // runtime's own behavior). Previously these files were entirely excluded from
+  // `npm run typecheck` (neither tsconfig.app.json's `src`-only include nor tsconfig.node.json's
+  // `vite.config.ts`-only include covered `scripts/`) - a real gap, closed here now that
+  // check-manifest.ts joins the `verify` gate (see the plan's P5 Build order bullet).
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.scripts.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "skipLibCheck": true,
+
+    "moduleResolution": "bundler",
+    "module": "esnext",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true
+  },
+  "include": ["scripts"]
+}
